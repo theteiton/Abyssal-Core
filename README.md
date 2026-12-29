@@ -1,4 +1,77 @@
-Ther's nothing to write for now.
-There's no idea to make game.
-Just starting making web game. 
-Maybe something good comes up.
+# Abyssal Core — Demon King Dungeon Management
+
+A real-time **Demon King dungeon management** game combining multi-floor room and trap construction, demonic resource management, minion legion defense, and a custom 60 Hz 2D physics/combat/control engine.
+
+Build subterranean floors downward from the surface breach, combine chambers and physical knockback traps, command your monster garrison, and shatter invading hero expeditions with **Dark Smite** before they reach the **Demon Core**.
+
+**[Launch Abyssal Core (`web/index.html`)](./web/index.html)**
+
+## Key Technical Pillars
+
+- **Zero-Bloat Web Stack:** Pure Vanilla HTML, CSS, and native ES Modules inside `web/` — zero build step, zero npm dependencies.
+- **Custom Simulation Engine:** Fixed-timestep (`60 Hz`) 2D physics, knockback impulses, crowd separation, stairwell routing, trap trigger volumes, AI combat, and camera/input controls decoupled completely from the DOM.
+- **Lightweight Desktop Ready (Rust + Tauri v2):** `web/` is isolated so Tauri v2 can point `"frontendDist": "../web"` directly at it, producing a **~3–6 MB native Windows `.exe`** powered by WebView2.
+- **Deterministic Headless Testing:** Built-in `stepTicks(n)` support verified via Playwright + headless Chrome in `tests/headless_smoke.py`.
+
+## Project Structure
+
+```text
+.
+├── docs/
+│   ├── GAME_PLAN.md        # Core pillars, chambers, units, engine mechanics, roadmap
+│   └── ARCHITECTURE.md     # Custom engine design & Rust/Tauri v2 Windows packaging guide
+├── tests/
+│   └── headless_smoke.py   # Automated Playwright headless Chrome smoke & gameplay test
+├── web/
+│   ├── index.html          # Semantic shell, top ledger, canvas stage, command dock
+│   ├── styles/
+│   │   └── main.css        # Volcanic basalt & forged iron design system
+│   └── src/
+│       ├── main.js         # Wiring, resize handling, and debug/test hook
+│       ├── engine/
+│       │   ├── loop.js     # Fixed-timestep 60 Hz accumulator & stepTicks(n)
+│       │   ├── physics.js  # Impulse physics, gravity arcs, separation, stair routing
+│       │   ├── combat.js   # Trap volumes, hero/minion AI, melee knockback, waves
+│       │   └── controls.js # Camera pan/zoom, hover picking, hotkeys
+│       ├── game/
+│       │   ├── config.js   # Dimensions, economy, rooms, minions, heroes, Smite specs
+│       │   ├── state.js    # Initial state factory & chronicle log helpers
+│       │   └── dungeon.js  # Derived economy rates & player/engine actions
+│       └── ui/
+│           ├── renderer.js # HiDPI 2D canvas renderer for floors, traps, units & VFX
+│           └── hud.js      # Header stats, floor tabs, chamber inspector, dock bindings
+├── .gitignore
+├── LICENSE                 # GNU General Public License v3
+└── README.md
+```
+
+## Quick Start
+
+### Run on the Web Locally
+Serve the `web/` directory over HTTP (required for native ES Modules):
+
+```bash
+python3 -m http.server 8080 -d web
+```
+
+Open `http://localhost:8080` in your browser.
+
+### Run Headless Verification
+Requires Python Playwright and Chromium/Chrome:
+
+```bash
+python3 tests/headless_smoke.py
+```
+
+## Controls
+
+- **Left-click:** Build selected chamber/trap, inspect built chamber, or cast **Dark Smite**.
+- **Right/Middle-drag or WASD / Arrow Keys:** Pan camera.
+- **Mouse Wheel:** Zoom smoothly around cursor.
+- **Hotkeys:** `1` / `Esc` Inspect · `2` Mana Sanctum · `3` Gold Vault · `4` Monster Lair · `5` Spike Pit · `6` Frost Mire · `Q` Dark Smite · `Space` Pause/Resume · `R` Reset Camera.
+
+## Documentation & License
+
+- [Game Plan & Roadmap](docs/GAME_PLAN.md)
+- [Engine Architecture & Windows Packaging Guide](docs/ARCHITECTURE.md)
+- Licensed under the [GNU General Public License v3](LICENSE).

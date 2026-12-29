@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abyssal Core — Demon King Dungeon Management</title>
+    <meta name="description" content="Architect subterranean floors, place physical knockback traps, command monster legions, and crush invading hero expeditions as the Demon King.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120f0d'/%3E%3Cpolygon points='16,4 26,13 21,27 11,27 6,13' fill='%23d93f2b'/%3E%3Cpolygon points='16,4 21,13 11,15' fill='%23f5a442'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+    <div id="app-shell">
+        <!-- Top Resource Ledger & Playback Controls -->
+        <header class="top-ledger">
+            <div class="brand-block">
+                <h1 class="brand-title">Abyssal Core</h1>
+                <p class="brand-subtitle">Sovereign Dungeon Architect</p>
+            </div>
+
+            <div class="ledger-stats" role="status" aria-label="Dungeon resources and status">
+                <div class="stat-item stat-gold">
+                    <span class="stat-label">Gold</span>
+                    <span class="stat-value" id="stat-gold">200</span>
+                    <span class="stat-rate" id="stat-gold-rate">+1.5/s</span>
+                </div>
+                <div class="stat-item stat-mana">
+                    <span class="stat-label">Mana</span>
+                    <span class="stat-value" id="stat-mana">120 / 250</span>
+                    <span class="stat-rate" id="stat-mana-rate">+3.5/s</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Legion</span>
+                    <span class="stat-value" id="stat-legion">1 / 5</span>
+                </div>
+                <div class="stat-item stat-ember">
+                    <span class="stat-label">Infamy</span>
+                    <span class="stat-value" id="stat-infamy">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Wave</span>
+                    <span class="stat-value" id="stat-wave">0</span>
+                </div>
+                <div class="stat-item stat-core">
+                    <span class="stat-label">Core HP</span>
+                    <span class="stat-value" id="stat-core-hp">250 / 250</span>
+                </div>
+            </div>
+
+            <div class="ledger-controls">
+                <div class="speed-group" role="group" aria-label="Simulation speed">
+                    <button type="button" class="ctrl-btn" id="btn-speed-pause" title="Pause simulation (Space)">II</button>
+                    <button type="button" class="ctrl-btn active" id="btn-speed-1x" title="Normal speed">1x</button>
+                    <button type="button" class="ctrl-btn" id="btn-speed-2x" title="Double speed">2x</button>
+                </div>
+                <button type="button" class="wave-btn" id="btn-send-wave">Send Wave 1</button>
+            </div>
+        </header>
+
+        <!-- Main Interactive Dungeon Canvas Stage -->
+        <main class="dungeon-stage">
+            <canvas id="dungeon-canvas" aria-label="Subterranean dungeon cross-section"></canvas>
+
+            <div class="stage-overlay-left">
+                <nav class="floor-tabs" id="floor-tabs" aria-label="Dungeon floors"></nav>
+                <div class="stage-utility-row">
+                    <button type="button" class="mini-btn" id="btn-reset-camera" title="Center dungeon view (R)">Reset View</button>
+                    <div class="tool-banner" id="active-tool-banner">Tool: Mana Sanctum</div>
+                </div>
+            </div>
+
+            <aside class="chamber-inspector hidden" id="chamber-inspector" aria-label="Selected chamber details">
+                <div class="inspector-header">
+                    <div>
+                        <h2 id="inspector-name">Chamber</h2>
+                        <span class="inspector-level" id="inspector-level">Floor B1 · Level 1</span>
+                    </div>
+                    <button type="button" class="icon-close-btn" id="btn-close-inspector" aria-label="Close inspector">×</button>
+                </div>
+                <p class="inspector-desc" id="inspector-desc"></p>
+                <div class="inspector-stats" id="inspector-stats"></div>
+                <div class="inspector-actions">
+                    <button type="button" class="dock-action-btn upgrade-btn" id="btn-upgrade-room">Upgrade</button>
+                    <button type="button" class="dock-action-btn demolish-btn" id="btn-demolish-room">Demolish</button>
+                </div>
+            </aside>
+
+            <div class="modal-backdrop hidden" id="modal-gameover" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+                <div class="modal-card">
+                    <h2 id="gameover-title">The Core Has Fallen</h2>
+                    <p id="gameover-summary">Heroes breached your sanctum.</p>
+                    <button type="button" class="wave-btn" id="btn-restart-game">Rebuild the Abyss</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Command Dock -->
+        <footer class="command-dock">
+            <section class="dock-section" aria-label="Chambers and traps">
+                <h2 class="dock-heading">Chambers &amp; Traps</h2>
+                <div class="dock-grid dock-grid-rooms">
+                    <button type="button" class="dock-btn" id="btn-tool-select" data-tool="select">
+                        <span class="btn-title">Inspect</span>
+                        <span class="btn-meta">[1] Select</span>
+                    </button>
+                    <button type="button" class="dock-btn active" id="btn-tool-mana_sanctum" data-tool="mana_sanctum">
+                        <span class="btn-title">Mana Sanctum</span>
+                        <span class="btn-meta cost-gold">[2] 50g · +3.5m</span>
+                    </button>
+                    <button type="button" class="dock-btn" id="btn-tool-gold_vault" data-tool="gold_vault">
+                        <span class="btn-title">Gold Vault</span>
+                        <span class="btn-meta cost-gold">[3] 60g · +3.0g</span>
+                    </button>
+                    <button type="button" class="dock-btn" id="btn-tool-monster_lair" data-tool="monster_lair">
+                        <span class="btn-title">Monster Lair</span>
+                        <span class="btn-meta cost-gold">[4] 75g · +3 Cap</span>
+                    </button>
+                    <button type="button" class="dock-btn" id="btn-tool-spike_trap" data-tool="spike_trap">
+                        <span class="btn-title">Spike Pit</span>
+                        <span class="btn-meta cost-gold">[5] 65g · Push</span>
+                    </button>
+                    <button type="button" class="dock-btn" id="btn-tool-frost_trap" data-tool="frost_trap">
+                        <span class="btn-title">Frost Mire</span>
+                        <span class="btn-meta cost-gold">[6] 70g · Slow</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="dock-section" aria-label="Legion summoning and sovereign powers">
+                <h2 class="dock-heading">Legion &amp; Sovereign</h2>
+                <div class="dock-grid dock-grid-legion">
+                    <button type="button" class="dock-btn" id="btn-summon-imp">
+                        <span class="btn-title">Imp</span>
+                        <span class="btn-meta cost-mana">25m · Fast</span>
+                    </button>
+                    <button type="button" class="dock-btn" id="btn-summon-bone_guard">
+                        <span class="btn-title">Bone Guard</span>
+                        <span class="btn-meta cost-mixed">40m 20g · Tank</span>
+                    </button>
+                    <button type="button" class="dock-btn" id="btn-summon-abyssal_knight">
+                        <span class="btn-title">Executioner</span>
+                        <span class="btn-meta cost-mixed">75m 45g · Heavy</span>
+                    </button>
+                    <button type="button" class="dock-btn smite-btn" id="btn-tool-smite" data-tool="smite">
+                        <span class="btn-title">Dark Smite</span>
+                        <span class="btn-meta cost-mana" id="smite-meta">[Q] 35m · Ready</span>
+                    </button>
+                    <button type="button" class="dock-btn excavate-btn" id="btn-excavate-floor">
+                        <span class="btn-title">Excavate Floor</span>
+                        <span class="btn-meta cost-gold" id="excavate-meta">160g · Dig B2</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="dock-section chronicle-section" aria-label="Dungeon chronicle">
+                <h2 class="dock-heading">Chronicle</h2>
+                <ul class="chronicle-log" id="chronicle-log"></ul>
+            </section>
+        </footer>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>
