@@ -70,8 +70,12 @@ python3 tests/headless_smoke.py
 - **Mouse Wheel:** Zoom smoothly around cursor.
 - **Hotkeys:** `1` / `Esc` Inspect · `2` Mana Sanctum · `3` Gold Vault · `4` Monster Lair · `5` Spike Pit · `6` Frost Mire · `Q` Dark Smite · `Space` Pause/Resume · `R` Reset Camera.
 
-## Documentation & License
+## Documentation & License (`v1.0.0` Blueprint)
 
-- [Game Plan & Roadmap](docs/GAME_PLAN.md)
-- [Engine Architecture & Windows Packaging Guide](docs/ARCHITECTURE.md)
+- **[Master Production Plan (`v0.1.0` → `v1.0.0`)](docs/PRODUCTION_PLAN_v1.md)** — WGS-integrated weekly-turn loop, idle systems, painterly 2D pipeline, TypeScript/Tauri v2 PC+Mobile stack & roadmap *(paired with `theteiton/wgs-engine` branch `abyssal-core`)*
+- **[World, Premises, Sovereigns & Factions Bible](docs/WORLD_AND_FACTIONS.md)** — 7 `wgs-engine` premises, 5 Demon Sovereigns, 16 clades & 12 surface civilizations
+- **[1,000-Unit Roster Codex (`#0001`–`#1000`)](docs/ROSTER_v1.md)** — 320 individually named units + 680 biome/graft/fallen/regiment matrix entries
+- [Game Plan Overview](docs/GAME_PLAN.md)
+- [`wgs-engine` Change Requests](docs/wgs-requests/README.md)
+- [Current `v0.1` Prototype Architecture](docs/ARCHITECTURE.md)
 - Licensed under the [GNU General Public License v3](LICENSE).
