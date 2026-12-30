@@ -10,6 +10,7 @@ When Abyssal Core needs a change to the core procedural engine (a new hook, bug 
    - The smallest generic, opt-in engine change required
 3. Apply the approved generic change upstream in `theteiton/wgs-engine` (`main`), merge into `abyssal-core`, and run `git submodule update --remote engine`.
 
-## Planned Early Requests
-- `royal-captive-hook` — Optional flag/hook in `32-sim-people.js` so abducted Princes/Princesses pause normal marriage/battle-death rolls while preserving family-tree links.
-- `focus-proximity-export` — Helper returning nearest `{P.focus}` tower distance and Law-of-Proximity strength for any world cell ID.
+## Planned Early Requests (Lean Map-Gen Scope)
+Currently **Abyssal Core** uses only `wgs-engine`'s terrain/biome/language/sapient-generation modules (skipping full 3,000-year historical annals `31..57`), so game logic stays in `Abyssal-Core`. Potential tiny upstream requests:
+- `genesis-only-bundle` — Optional build flag exporting terrain + biomes + sapients + language pools without compiling the historical annals simulation loop.
+- `region-export-helper` — Clean helper to pass raw biome/elevation arrays into `Abyssal-Core`'s discrete Voronoi/flood-fill region partitioner (`60-abyss-regions.ts`).

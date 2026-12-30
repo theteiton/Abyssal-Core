@@ -70,9 +70,20 @@ python3 tests/headless_smoke.py
 - **Mouse Wheel:** Zoom smoothly around cursor.
 - **Hotkeys:** `1` / `Esc` Inspect · `2` Mana Sanctum · `3` Gold Vault · `4` Monster Lair · `5` Spike Pit · `6` Frost Mire · `Q` Dark Smite · `Space` Pause/Resume · `R` Reset Camera.
 
+### Slice AI / Hand-Drawn Sprite Sheets into WebP Atlases
+Requires Python 3 + Pillow (`tools/cut_spritesheet.py`):
+
+```bash
+# Character sheet (auto-detects islands, uniform scale, foot-median pivot)
+python3 tools/cut_spritesheet.py sheet.png --out-dir /tmp/out --name brass_div --mode character --bg light --target-height 200
+
+# Structured VFX sheet (deterministic grid slice, centered pivot)
+python3 tools/cut_spritesheet.py vfx.png --out-dir /tmp/out --name attack_vfx --mode vfx --bg dark --grid 5x4 --target-height 150
+```
+
 ## Documentation & License (`v1.0.0` Blueprint)
 
-- **[Master Production Plan (`v0.1.0` → `v1.0.0`)](docs/PRODUCTION_PLAN_v1.md)** — WGS-integrated weekly-turn loop, idle systems, painterly 2D pipeline, TypeScript/Tauri v2 PC+Mobile stack & roadmap *(paired with `theteiton/wgs-engine` branch `abyssal-core`)*
+- **[Master Production Plan (`v0.1.0` → `v1.0.0`)](docs/PRODUCTION_PLAN_v1.md)** — Lean map-gen WGS submodule (`theteiton/wgs-engine@abyssal-core`, excluding heavy history simulation), weekly-turn loop, idle systems, AI master sheet → WebP atlas pipeline (`tools/cut_spritesheet.py`), TypeScript/Tauri v2 PC+Mobile stack & roadmap
 - **[World, Premises, Sovereigns & Factions Bible](docs/WORLD_AND_FACTIONS.md)** — 7 `wgs-engine` premises, 5 Demon Sovereigns, 16 clades & 12 surface civilizations
 - **[1,000-Unit Roster Codex (`#0001`–`#1000`)](docs/ROSTER_v1.md)** — 320 individually named units + 680 biome/graft/fallen/regiment matrix entries
 - [Game Plan Overview](docs/GAME_PLAN.md)

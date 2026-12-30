@@ -11,12 +11,12 @@
 
 Generic dungeon games drop the player into a flat box with cliché skeletons, goblins, and knights attacking endlessly on a timer. **Abyssal Core** replaces that template entirely by fusing **World Genesis Simulator (`theteiton/wgs-engine`)** with a **CDO2: Dungeon Defense-inspired weekly turn loop** and a **1,000-unit multi-cultural & ecological roster**:
 
-1. **A Real Living World (`wgs-engine`):** Every campaign starts on a procedurally generated planet built from deep geological time, evolutionary biology (`W.life`), linguistic families (`10-lang.js`), living royal houses (`32-sim-people.js`), and an anti-cliché metaphysical premise (`25-premises.js`) where "holy" surface cities dump toxic exhaust into deep trenches.
-2. **You Choose Where to Found Your Dungeon:** Read the 2D painted world map — polity borders, `{P.focus}` cathedral proximity, patrol/hero power levels, trade routes, `{P.deadZone}` shelters, and native sapient clans. Hide in remote frontier sinkholes to grow quietly, or burrow straight beneath wealthy capitals for daring raids and richer captives.
-3. **Act I Hook — Abduct a Royal Heir:** Your first campaign objective is not "wait for Wave 1." It is to **scout neighboring WGS dynasties (`S.dynasties` / `S.persons`), raid a royal retinue, and imprison a living Prince or Princess** in your Royal Brig — provoking ransom tributes, rescue crusades, or backstabbing sibling bribes driven directly by their inherited `PERSON_TRAITS` and `TRAIT_FX`.
-4. **Weekly Turns (`1 Turn = 1 Week`, 52 Weeks = 1 WGS History Year) + Idle Systems:** Heroes do **not** invade every turn. A **Spy & Omen Calendar** forecasts expeditions 4–12 weeks in advance so each turn lets you build rooms, place Room Totems, forge gear, negotiate species contracts, torment captives, send bandit raids, and collect idle extraction income.
+1. **Lean Generative Map & Region Submodule (`wgs-engine@abyssal-core`):** Every campaign pulls **only the generative map, biome strata, discrete region partitioning, and adjusted 2D strategic view** from `theteiton/wgs-engine` — **skipping its heavy 3,000-year historical annals/markets simulation (`31-sim-init`..`57-search-charts`)** for fast load times and clean separation. All gameplay (turns, levels, factions, diplomacy, royal hostages, combat) lives directly in **Abyssal Core**.
+2. **You Choose Where to Found Your Dungeon:** Read the clean, color-coded 2D regional map — divided territory borders, **Hero/Threat Level badges**, **Difficulty Tier**, dominant kingdom or native species, **Capturable Royal Seat**, and resource veins. Hide in remote low-level frontier regions to grow quietly, or burrow beside wealthy capitals for higher risks and faster plunder.
+3. **Act I Hook — Abduct a Royal Heir:** Your first campaign objective is not "wait for Wave 1." It is to **scout neighboring kingdoms on the region map, raid a royal escort, and imprison a living Prince or Princess** in your Royal Brig — provoking ransom tributes, rescue crusades, or backstabbing sibling bribes driven by their traits.
+4. **Weekly Turns (`1 Turn = 1 Week`, 52 Weeks = 1 Campaign Year) + Idle Systems:** Heroes do **not** invade every turn. A **Spy & Omen Calendar** forecasts expeditions 4–12 weeks in advance so each turn lets you build rooms, place Room Totems, forge gear, negotiate species contracts, torment captives, send bandit raids, and collect idle extraction income.
 5. **1,000-Unit Diversity Codex (`#0001`–`#1000`):** Multi-cultural mythologies (Sogdian/Persian, Mesopotamian, Slavic/Steppe, East Asian Talismanic, Mesoamerican Obsidian, Rime-Fjord) + living subterranean ecosystems + surface industrial/inquisitorial harvester empires. See [`ROSTER_v1.md`](./ROSTER_v1.md) and [`WORLD_AND_FACTIONS.md`](./WORLD_AND_FACTIONS.md).
-6. **Zero-Ad Community Pledge:** Free forever with no ads, no stamina gates, no gacha monetization. Save files, data JSONs, and mod packs are plain, inspectable, and community-extensible so contributors can add events, clades, rooms, relics, and painted sprites.
+6. **Zero-Ad Community Pledge:** Free forever with no ads, no stamina gates, no gacha monetization. Save files, data JSONs, and mod packs are plain, inspectable, and community-extensible so contributors can add events, clades, rooms, relics, and reviewed sprite sheets.
 
 ---
 
@@ -24,26 +24,25 @@ Generic dungeon games drop the player into a flat box with cliché skeletons, go
 
 ```mermaid
 flowchart TD
-    Gen["Act 0: WGS World Genesis (65-sim-worker.js)"] --> Map["2D Painted World Map & Lair Founding"]
-    Map -->|"Pick DeadZone / Frontier / Capital cell"| Week["Weekly Turn Hub (1 Turn = 1 Week)"]
+    Gen["Act 0: Lean WGS Map Gen (Terrain + Biomes + Regions only)"] --> Map["Adjusted 2D Strategic Region Map & Lair Founding"]
+    Map -->|"Pick low-level frontier or high-risk capital region"| Week["Weekly Turn Hub (1 Turn = 1 Week)"]
     Week -->|"Idle Tick & Offline Catch-Up"| Idle["Mining, Crafting, Pillaging & Interrogation"]
     Week -->|"Diplomacy & Brig"| Royal["Act I Goal: Capture Prince/Princess & Species Contracts"]
-    Week -->|"Every 52 Weeks"| Hist["WGS Yearly World Tick (wars, dynasties, summonings)"]
+    Week -->|"Yearly Escalation"| Year["Abyssal Core Year Tick (52 Weeks, no heavy WGS annals)"]
     Week -->|"Forecasted Invasion Week"| Combat["2D Multi-Room Dungeon Defense (CDO2-Style)"]
     Week -->|"Offensive Expedition"| Siege["Raid Focus Towers / Royal Caravans / Rival Lairs"]
     Combat -->|"Slain Heroes, Loot, Relics, Captives"| Week
     Siege -->|"Hostages, {P.exhaust}, World Conquest"| Week
 ```
 
-### 2.1 Act 0 — WGS World Survey & Lair Founding
-Using `W.planet` (`elev`, `temp`, `precip`, `flux`, `biome`, `comp`, `features`) and `W.sim` (`owner`, `cult`, `pop`, `K`, `road`, `settle`, `faith`, `blight`, `deadZones`):
-- **Intel Overlays on the Painted 2D Map:**
-  - **Political & Dynasty Layer:** Polity borders (`S.polities`), capitals, living monarchs, and eligible Princes/Princesses (`S.persons`).
-  - **Law of Proximity Layer (`25-premises.js`):** Shows distance from `{P.focus}` towers (`Oracle-Pillars`, `Heliotropes`, `Marrow-Wells`, `Evaporation Temples`, `Tide-Anchors`, `Tuning Spires`). Per the **Law of Proximity**, surface miracle power weakens sharply with distance from the nearest focus tower — rewarding strategic remote founding!
-  - **Hero Threat & Difficulty Rating:** Displays local patrol tier (`Lv 1–50`), garrison density, and `S.heroes` presence.
-  - **Resource & Biome Strata:** Predicts underground buildable layers (`karst`, `volcanic`, `saltflat`, `cloudforest`, `deep` brine, etc.) determining which **Biome Morphs** evolve naturally.
-  - **Trade Routes & Pillaging Targets (`S.routes`):** Shows caravan frequency for weekly bandit raids.
-  - **Contractable Native Enclaves:** Marks `W.life.sapients` minorities, `{P.enemy}` dead-zone peoples, and `51-sim-monsters` wild lairs open to pacts.
+### 2.1 Act 0 — Lean WGS Map Generation & Adjusted 2D Region View
+Uses **only** `wgs-engine`'s fast spatial foundation (`20-noise.js`, `22-planet.js`, `10-lang.js`, `24-sapients.js`, optional `25-premises.js` tokens, and `66-ui-gl.js` map projection) — **full history simulation is disabled for now**:
+- **Clean Region Partitioning (Voronoi / Flood-Fill Provinces):** Divides continents into **25–45 crisp, readable strategic regions** with thick hand-inked borders (replacing noisy per-cell historical scatter).
+- **Gameplay Layer Owned by `Abyssal-Core`:**
+  - **Region Power & Threat Badges:** Directly stamps each region with **Hero Level (`Lv 1–50`)**, **Difficulty Tier (`I–V`)**, and **Estimated Raid Delay**.
+  - **Faction & Species Ownership:** Tags each region with a Surface Civilization, Royal Dynasty Seat (eligible Prince/Princess target), or Native Contractable Species enclave.
+  - **Subterranean Strata & Resources:** Maps `W.planet.biome` into underground dungeon build layers (`karst`, `volcanic`, `saltflat`, `cloudforest`, `deep` brine, etc.) determining ore/exhaust yields and **Biome Morphs**.
+  - **Focus Proximity & Trade Lines:** Places `{P.focus}` towers and road links between capitals so players can plan both safe founding sites and profitable caravan raids.
 
 ### 2.2 Act I Campaign Hook — "The Royal Hostage"
 - Starts inside a ruined starter sanctum excavated at your chosen cell, with a loyal adjutant and **3 active early missions**:
@@ -88,20 +87,43 @@ Inspired by *CDO2: Dungeon Defense* — crisp, rewarding weekly decisions withou
 
 ---
 
-## 3. Art & UI Transformation ("Retiring Common Vector Shapes")
+## 3. Art & UI Pipeline (Human-Reviewed AI Sheets → Cut WebP Atlases + Shared VFX)
 
-Plain geometric rectangles and circles feel cheap and generic. `v0.6.0` (and every new asset starting now) enforces a **Painterly 2D Dark-Fantasy Illustrated Pipeline**:
+Flat geometric SVG primitives look generic. Instead, **Abyssal Core** uses a **hybrid Texture-Atlas + Shared VFX pipeline** proven by [`tools/cut_spritesheet.py`](../tools/cut_spritesheet.py):
 
-1. **Modular Painterly Paper-Doll Rigging (How We Draw 1,000 Unique Units Under ~25 MB):**
-   - Instead of 1,000 huge flattened PNG sheets or ugly primitive rectangles, every clade uses **hand-painted / brush-textured modular layers** (*torso, head/crown, limb/claw, tail/wing/cape, weapon, shield/focus, graft attachment*) rendered with **Canvas2D/WebGL2 normal/rim lighting, ink contours, and procedural patina/biome shaders** (`Ash-crust`, `Mycelium-threads`, `Salt-crystal`, `Slag-brass`, `Brine-gel`, `Gilded-inquisition`, `Rime-fur`).
-   - One base clade rig × modular evolution parts × 10 biome shaders × relic-graft overlays produces **hundreds of genuinely distinct painted silhouettes** with fluid skeletal idle/walk/attack/hurt/capture animations.
-2. **Chiaroscuro Torchlit Rooms & Ink Cartography:**
-   - **World Map:** Hand-drawn ink coastlines, contour hachures, aged vellum/slate palettes, wax-seal polity markers, animated caravan specks, glowing `{P.focus}` spire beacons, and creeping `{P.deadZone}` ink mists. Built on top of `wgs-engine`'s `66-ui-gl.js` WebGL heightmap renderer.
-   - **Dungeon Rooms:** Textured subterranean masonry, painted biome backplates (fungal canopies, salt arches, riveted brass kilns, flooded ribs), dynamic warm/verdigris/ember point lights, drifting spore/ash particles, and visible room state (vaults physically fill with coin chests, brigs show shackled silhouettes).
-3. **PC + Mobile Adaptive UI:**
-   - **No bloated permanent header/footer bars** swallowing 30% of the canvas.
-   - **PC (`>= 1024px`):** Full-bleed canvas with sleek floating resource crest, collapsible War-Table drawer on the right, hotkeys (`Space`, `Tab` World/Dungeon, `1–4` speed, `Q–R` decrees), and crisp hover tooltips.
-   - **Mobile (Portrait & Landscape):** Touch-friendly pinch-pan-zoom, bottom thumb sheet (`World`, `Build`, `Legion`, `Prison`, `Calendar`), minimum `44px` tap targets, and responsive `1x/2x/4x` controls.
+### 3.1 Workflow: Generate → Human Review → Auto-Cut → Pack WebP Atlas
+1. **Generate ~2K Master Sheets** (via **Google AI Studio** or built-in image generation) on a solid pure white (`#FFFFFF`) background for characters or solid pure black (`#000000`) background for glowing attack VFX, with generous spacing and zero text/grid lines.
+2. **Human Review Gate:** Inspect every sheet before committing — AI occasionally drops a shoulder pauldron or shifts accessories between frames (caught immediately during visual review).
+3. **Auto-Slice, Foot-Pivot Align & Pack (`tools/cut_spritesheet.py`):**
+   ```bash
+   # Character sheets (connected-island auto-detection, uniform scale, foot-median pivot)
+   python3 tools/cut_spritesheet.py master_sheet.png \
+     --out-dir assets/atlases/characters --name brass_div \
+     --mode character --bg light --target-height 200
+
+   # Particle-heavy VFX sheets (deterministic COLSxROWS grid slicing, centered pivot)
+   python3 tools/cut_spritesheet.py vfx_sheet.png \
+     --out-dir assets/atlases/vfx --name attack_vfx \
+     --mode vfx --bg dark --grid 5x4 --target-height 150
+   ```
+   - **Uniform Scaling Rule:** One scale ratio (`targetHeight / medianFrameHeight`) is applied across every frame so tall overhead weapon swings never shrink a character's torso.
+   - **Foot-Zone Pivot Alignment:** Computes `anchorX` as the median opaque pixel X in the bottom `35%` of each frame and `anchorY` at the lowest foot pixel, locking boots cleanly to the stone floor regardless of sword swing width.
+4. **Decoupled Shared Attack VFX Sheets:** Instead of baking flames, slashes, acid, and starbursts into every unit sheet, we pack **3–5 shared `5×4` VFX atlases (`<1 MB` total)** and draw them on top of strike frames using WebGL2/Canvas `'lighter'` additive blending (fire/jade/solar) or `'source-over'` alpha blending (acid/smoke).
+
+### 3.2 Real VRAM & Bundle Efficiency Math (Verified Proof-of-Concept)
+
+| Approach (for 1,000-Unit Roster) | Per-Sheet Size | Per-Sheet GPU VRAM | Total Runtime Verdict |
+| --- | --- | --- | --- |
+| Raw `4096×4096` RGBA PNG × 1,000 | ~3–6 MB | **64.0 MB** | ~3–6 GB download — crashes mobile |
+| Raw `2048×2048` RGBA PNG × 1,000 | ~1–2 MB | **16.0 MB** | Far too heavy for Web / 5 MB PC shell |
+| **Auto-Cut `brass_div_atlas.webp` (`576×656`, 8 frames)** *(measured)* | **93 KB** | **1.44 MB** | **5.5× smaller download, 2.7× less VRAM** |
+| **Shared `attack_vfx_atlas.webp` (`752×688`, 20 frames)** *(measured)* | **204 KB** | **1.97 MB** | **Shared across hundreds of units** |
+| **1,000-Unit Strategy:** Core Clade/Civ Atlases + Biome Tint/Overlay Shaders | ~50–120 KB ea | ~1–2 MB ea (streamed) | Fast WebGL2 batching, ~15–25 MB total |
+
+### 3.3 Chiaroscuro Rooms, Adjusted 2D Region Map & Adaptive UI
+- **Adjusted 2D Region Map:** Clean ink borders dividing discrete WGS provinces, level/difficulty crests, capital markers, and subtle parchment/slate terrain shading (replacing WGS's dense historical atlas clutter).
+- **Dungeon Rooms:** Painted stone & biome backplates with warm/verdigris/ember point lights and visible room state (filling coin chests, shackled cells).
+- **PC + Mobile Adaptive UI:** Full-bleed viewport (`>= 1024px` PC War-Table drawer + hotkeys; Mobile portrait/landscape bottom thumb sheet with `44px` tap targets).
 
 ---
 
@@ -111,23 +133,22 @@ Plain geometric rectangles and circles feel cheap and generic. `v0.6.0` (and eve
 ```text
 Abyssal-Core/
 ├── engine/                     # Git submodule → theteiton/wgs-engine @ branch `abyssal-core`
-│   ├── src/                    # Core procedural genesis, language, people, premise, worker, GL
-│   ├── wasm/                   # Rust no_std hot-loop kernels (growth, recompute_k, market_sums...)
-│   └── tauri/                  # Reference Tauri v2 shell, Hardware Director, signing scripts
+│   │                           # (ONLY map/noise/biome/lang/sapient-gen + GL renderer loaded;
+│   └── src/                    #  full 3,000-yr history annals 31..57 skipped for v0.2+)
+├── tools/
+│   └── cut_spritesheet.py      # Auto-slicer, foot-pivot aligner & WebP texture-atlas packer
 ├── src/                        # Abyssal Core TypeScript source
-│   ├── wgs-plugins/            # Numbered HOOKS.md extensions injected with zero core edits
+│   ├── wgs-plugins/            # Thin adapter + region-partitioner & level/difficulty tagger
 │   │   ├── 24-abyss-sapients.ts
-│   │   ├── 25-abyss-premises.ts
-│   │   ├── 32-abyss-dynasties.ts
-│   │   └── 65-abyss-worker.ts
+│   │   └── 60-abyss-regions.ts # Divides terrain into clean regions, Hero Lv, Difficulty & seats
 │   ├── sim/                    # Weekly turn engine, idle bank, contracts, prison, events, saves
 │   ├── combat/                 # 2D multi-room CDO2-style defense, equipment, totems, relics, AI
-│   ├── render/                 # WebGL2/Canvas2D painterly paper-doll compositor & cartography map
+│   ├── render/                 # WebGL2/Canvas2D WebP atlas renderer, additive VFX & region map
 │   ├── data/                   # 1,000-unit Codex JSON/TS definitions, 80+ gear, 100+ relics, 200+ events
 │   ├── ui/                     # Responsive PC War-Table & Mobile thumb-drawer HUD
 │   └── main.ts
 ├── assets/
-│   ├── painterly/              # Modular brush-textured rig atlases (clades, surface orders, grafts)
+│   ├── atlases/                # Human-reviewed WebP character & shared VFX atlases + JSON UVs
 │   ├── rooms/                  # Layered chiaroscuro cavern & room backplates
 │   └── audio/                  # Adaptive dark-chamber ambient stems & impact foley (OGG/WebAudio)
 ├── mods/                       # Zero-code JSON community mod pack format + sample mod
@@ -145,23 +166,20 @@ Abyssal-Core/
 └── LICENSE                     # GNU General Public License v3
 ```
 
-### 4.2 Exact `wgs-engine` Integration Protocol (Per `HOOKS.md`)
-We follow `theteiton/wgs-engine`'s official embedding contract — **never mutating core `engine/src/` files directly** on game code:
+### 4.2 Exact `wgs-engine` Integration Protocol (Lean Map-Gen Scope)
+We follow `theteiton/wgs-engine`'s official embedding contract — **never mutating core `engine/src/` files directly** — and explicitly **omit `wgs-engine`'s heavy multi-millennia history/annals modules (`31-sim-init`..`57-search-charts`)** from the initial build so map generation stays instant and focused:
 1. Submodule tracks `theteiton/wgs-engine` branch **`abyssal-core`** (created cleanly off `main` commit `a34338b`).
-2. Game-specific extensions live in `src/wgs-plugins/NN-abyss-*.ts` (compiled to JS and concatenated in numeric order after the matching engine file).
-3. **Random Number Isolation Rule:** Every Abyssal plugin draws randomness exclusively from dedicated RNG forks (`W.R('abyss-lair')`, `W.R('abyss-week')`, `W.R('abyss-royal')`, `W.R('abyss-contract')`), preserving 100% deterministic world seeds!
-4. **Core Hooks Used:**
+2. Only `00-core`, `20-noise`, `22-planet`, `10-lang`, `24-sapients` (plus optional `25-premises` labels) are bundled into the map generator; **region dividing, territory painting, Hero Level / Difficulty scoring, Royal Seats, and trade routes are computed by `Abyssal Core`'s `src/wgs-plugins/60-abyss-regions.ts`**.
+3. **Random Number Isolation Rule:** Every Abyssal plugin draws randomness exclusively from dedicated RNG forks (`W.R('abyss-regions')`, `W.R('abyss-lair')`, `W.R('abyss-week')`, `W.R('abyss-royal')`), preserving 100% deterministic world seeds!
+4. **Core Hooks Used (Lean Set):**
 
 | `wgsOn` Hook | Abyssal Core Responsibility |
 | --- | --- |
 | `genesis-seed` (filter) | Normalizes Abyssal campaign seeds (including Daily/Community Seed sharing). |
-| `after-life` | Annotates deep-time `W.life.clades` with Abyssal elemental affinity & biome-morph tags. |
-| `after-sapients` | Assigns native **Contract Archetypes**, favored tribute resources, and Abyssal-hostility scores to each `W.life.sapients` species. |
-| `premise-choice` (filter) | Guarantees/biases world premises (`firmament`, `carrion`, `starvingsun`, `saltmemory`, `twinmoons`, `songbeneath`, etc.) and lets the player choose or randomize. |
-| `genesis-end` | Computes initial cell danger scores, `{P.focus}` Law-of-Proximity falloff maps, initial `S.dynasties` hostage candidates, and starter contract enclaves. |
-| `sim-rates` (filter) | Feeds Demon King actions back into outer-world history (`warMult`, `decayMult`, `disasterMult`) when a Prince is kidnapped or a Focus spire collapses! |
-| `worker-cmd:abyss-week` | Executes 1-week turn resolution inside `65-sim-worker.js` and syncs `W.sim` yearly every 52 weeks without blocking UI rendering. |
-| `ui-save` / `ui-load` | Stores dungeon rooms, captives, contracts, relics, and week counter inside compressed `.abys` / `.wgs` save blobs (streaming byte saves in `tauri/`!). |
+| `after-sapients` | Assigns native **Contract Archetypes**, favored tribute resources, and Abyssal-hostility tags. |
+| `premise-choice` (filter) | Selects metaphysical premise labels (`{P.focus}`, `{P.exhaust}`, `{P.enemy}`) without running full church annals. |
+| `genesis-end` | Runs `60-abyss-regions.ts` to partition terrain into **25–45 crisp regions**, stamp **Hero Lv / Difficulty**, place `{P.focus}` beacons, capitals & Royal Seats. |
+| `ui-save` / `ui-load` | Stores dungeon rooms, captives, contracts, relics, and week counter inside compressed `.abys` save blobs. |
 
 5. **TypeScript Adapter Interfaces (`src/wgs-plugins/types.ts`):**
 ```ts
