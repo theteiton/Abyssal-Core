@@ -16,6 +16,7 @@ playwright-report/
 # Optional JS / Rust / Tauri build outputs
 node_modules/
 dist/
+src/wgs/wgs-lean.mjs
 src-tauri/target/
 *.exe
 *.msi

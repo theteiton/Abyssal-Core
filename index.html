@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Abyssal Core — v0.2.0 Strategic Region Map</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151210'/%3E%3Cpolygon points='16,4 27,16 16,28 5,16' fill='%23d94a28' stroke='%23c89b3c' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23ede5d8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Command Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="crest-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <polygon points="12,2 22,12 12,22 2,12" fill="#d94a28" stroke="#c89b3c" stroke-width="1.8" />
+            <circle cx="12" cy="12" r="2.8" fill="#ede5d8" />
+          </svg>
+        </div>
+        <div class="title-stack">
+          <h1>Abyssal Core</h1>
+          <div class="world-line">
+            <span id="world-name">Generating...</span>
+            <span id="world-meta"></span>
+            <button type="button" id="btn-premise-info" class="premise-pill" title="Inspect world metaphysical premise">Premise</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="control-group">
+          <label class="control-label hide-mobile" for="select-sovereign">Sovereign</label>
+          <select id="select-sovereign" class="ui-select" aria-label="Playable Demon King Sovereign"></select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label hide-mobile" for="input-seed">Seed</label>
+          <input id="input-seed" class="ui-input" type="text" value="5619" aria-label="World seed" />
+          <button type="button" id="btn-random-seed" class="ui-btn" title="Roll preset seed">Roll</button>
+          <button type="button" id="btn-generate-world" class="ui-btn primary">Forge</button>
+        </div>
+
+        <div class="control-group">
+          <button type="button" id="btn-view-map" class="ui-btn active">World Map</button>
+          <button type="button" id="btn-view-sanctum" class="ui-btn" disabled>Sanctum</button>
+        </div>
+
+        <div class="control-group hide-mobile">
+          <button type="button" id="btn-export-save" class="ui-btn" title="Export .abys save">Export</button>
+          <label class="ui-btn file-label" title="Import .abys save">
+            Import
+            <input type="file" id="input-import-save" accept=".abys,.json" hidden />
+          </label>
+        </div>
+
+        <span id="status-badge" class="status-badge">Ready</span>
+      </div>
+    </header>
+
+    <!-- Act 0 Strategic Region Map Workspace -->
+    <main id="map-workspace">
+      <aside class="region-rail" aria-label="Province Directory">
+        <div class="rail-head">
+          <div class="rail-title-row">
+            <span class="rail-title">Provinces</span>
+            <span id="region-list-count">0 / 0</span>
+          </div>
+          <div class="filter-grid">
+            <button type="button" class="chip-btn active" data-filter="all">All</button>
+            <button type="button" class="chip-btn" data-filter="frontier">Tier I</button>
+            <button type="button" class="chip-btn" data-filter="royal">Royal</button>
+            <button type="button" class="chip-btn" data-filter="contract">Pacts</button>
+            <button type="button" class="chip-btn" data-filter="match">Match</button>
+          </div>
+        </div>
+        <div id="region-list" class="region-list"></div>
+      </aside>
+
+      <section class="map-stage" aria-label="2D Strategic Region Map">
+        <div class="map-toolbar">
+          <div id="overlay-buttons" class="overlay-buttons"></div>
+          <div class="zoom-group">
+            <button type="button" id="btn-zoom-out" class="chip-btn" aria-label="Zoom out">-</button>
+            <button type="button" id="btn-zoom-fit" class="chip-btn">Fit</button>
+            <button type="button" id="btn-zoom-in" class="chip-btn" aria-label="Zoom in">+</button>
+            <button type="button" id="btn-toggle-dossier" class="chip-btn mobile-only">Dossier</button>
+          </div>
+        </div>
+
+        <div class="canvas-host">
+          <canvas id="world-map-canvas"></canvas>
+        </div>
+
+        <footer class="map-footer">
+          <div id="map-legend" class="map-legend"></div>
+          <div id="hover-readout">Hover a province or drag to pan · Wheel to zoom</div>
+        </footer>
+      </section>
+
+      <aside id="region-dossier" class="region-dossier" aria-label="Selected Region Dossier">
+        <div class="dossier-mobile-bar">
+          <span class="rail-title">Province Dossier</span>
+          <button type="button" id="btn-close-dossier" class="chip-btn">Close</button>
+        </div>
+        <div id="dossier-content" class="dossier-scroll"></div>
+        <div class="dossier-action-bar">
+          <button type="button" id="btn-found-dungeon" class="ui-btn primary" disabled>Excavate Abyssal Core Here</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Act I Starter Sanctum Preview (Week 1, Year 1) -->
+    <section id="sanctum-view" class="hidden" aria-label="Starter Sanctum">
+      <div class="sanctum-wrap">
+        <div class="sanctum-ledger">
+          <div>
+            <div class="dossier-kicker" id="sanctum-ledger-sov">Sovereign</div>
+            <div class="dossier-sub" id="sanctum-ledger-loc">Founded Region</div>
+          </div>
+          <div class="ledger-stats">
+            <div class="ledger-item"><span>Date</span><strong id="sanctum-ledger-date">Week 1 · Year 1</strong></div>
+            <div class="ledger-item"><span>Gold</span><strong id="sanctum-ledger-gold">0</strong></div>
+            <div class="ledger-item"><span>Mana</span><strong id="sanctum-ledger-mana">0</strong></div>
+            <div class="ledger-item"><span id="sanctum-ledger-exhaust-label">Exhaust</span><strong id="sanctum-ledger-exhaust">0</strong></div>
+            <div class="ledger-item"><span>Infamy</span><strong id="sanctum-ledger-infamy">0</strong></div>
+          </div>
+          <button type="button" id="btn-new-campaign" class="ui-btn">New Campaign</button>
+        </div>
+
+        <div>
+          <h2 class="sanctum-section-title">Excavated Starter Sanctum — Cutaway Blueprint</h2>
+          <div id="sanctum-rooms-grid" class="sanctum-rooms-grid"></div>
+        </div>
+
+        <div class="sanctum-lower-grid">
+          <div class="sanctum-panel">
+            <h2 class="sanctum-section-title">Act I Directives — The Royal Hostage</h2>
+            <ul id="sanctum-directives" class="directives-list"></ul>
+          </div>
+          <div class="sanctum-panel">
+            <h2 class="sanctum-section-title">Sovereign & Starter Retinue</h2>
+            <div id="sanctum-sovereign-card"></div>
+            <div id="sanctum-retinue" class="retinue-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Premise Details Modal -->
+  <div id="premise-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="premise-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="premise-modal-title">World Metaphysical Premise</h3>
+        <button type="button" id="btn-close-premise" class="chip-btn">Close</button>
+      </div>
+      <div id="premise-modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

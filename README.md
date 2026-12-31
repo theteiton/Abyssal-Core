@@ -47,7 +47,36 @@ Build subterranean floors downward from the surface breach, combine chambers and
 
 ## Quick Start
 
-### Run on the Web Locally
+### `v0.2.0` Strategic Region Map (Zero-Download TypeScript + Lean `wgs-engine@abyssal-core`)
+No `npm install` or package downloads required — uses Node 22's built-in `stripTypeScriptTypes` and automatically reuses any preinstalled `tsc` on your PC if present:
+
+```bash
+# 1. Initialize the lean wgs-engine submodule (abyssal-core branch)
+git submodule update --init --recursive
+
+# 2. Bundle the 12 lean generative modules (00..30, skipping 31..57 history) & compile TS -> dist/
+node tools/build.mjs
+
+# 3. Check syntax & imports (and run strict tsc --noEmit if a local tsc binary exists)
+node tools/typecheck.mjs
+
+# 4. Serve dist/ locally
+python3 -m http.server 8080 -d dist
+```
+
+Run the `v0.2.0` automated tests:
+
+```bash
+# Deterministic unit tests (seed reproducibility, 25–45 regions, Royal Seats, .abys save roundtrip)
+node --experimental-strip-types --no-warnings --test tests/unit/abyss_regions.test.ts
+
+# Headless Chrome E2E (PC 1440×860 + Mobile 390×844)
+python3 tests/v02_world_map_e2e.py
+```
+
+Or run build + typecheck + unit + E2E together with `npm test`.
+
+### Legacy `v0.1` Prototype (`web/`)
 Serve the `web/` directory over HTTP (required for native ES Modules):
 
 ```bash
@@ -56,7 +85,7 @@ python3 -m http.server 8080 -d web
 
 Open `http://localhost:8080` in your browser.
 
-### Run Headless Verification
+### Legacy `v0.1` Headless Verification
 Requires Python Playwright and Chromium/Chrome:
 
 ```bash
